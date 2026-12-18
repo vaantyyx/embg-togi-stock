@@ -1,0 +1,21 @@
+{
+  "name": "togi-stock-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API de synchronisation TOGI Stock (PostgreSQL)",
+  "scripts": {
+    "start": "node --env-file=.env index.js",
+    "seed:demo": "node --env-file=.env seed-demo.mjs",
+    "db:start": "db-start.cmd",
+    "db:stop": "db-stop.cmd",
+    "start:supabase": "node --env-file=.env.supabase index.js",
+    "seed:supabase": "node --env-file=.env.supabase seed-demo.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}

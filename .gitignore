@@ -1,0 +1,30 @@
+# Secrets — jamais dans le dépôt
+.env
+.env.*
+!.env.*.example
+*.keystore
+*.jks
+keystore.properties
+local.properties
+
+# Dépendances et builds
+node_modules/
+dist/
+app/src-tauri/target/
+app/src-tauri/gen/android/.gradle/
+app/src-tauri/gen/android/**/build/
+app/src-tauri/gen/android/app/src/main/jniLibs/
+app/src-tauri/gen/android/app/src/main/assets/
+*.apk
+*.aab
+*.log
+
+# Document client (exigences) — reste hors du dépôt
+Questionnaire_reponses.pdf
+
+# Éditeurs / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
