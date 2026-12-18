@@ -14,4 +14,5 @@ php artisan route:cache
 
 # Serveur PHP intégré avec plusieurs processus (requêtes courtes : la synchro interroge toutes les 3 s).
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-8}"
-exec php -S "0.0.0.0:${PORT}" -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+cd public  # le routeur de Laravel sert index.php depuis le dossier courant
+exec php -S "0.0.0.0:${PORT}" ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
