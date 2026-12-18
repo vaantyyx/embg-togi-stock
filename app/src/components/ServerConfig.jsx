@@ -30,8 +30,8 @@ export function ServerConfig({ compact }) {
         <div className="server-form">
           <label className="ff">
             <span className="ff-label">Adresse du serveur</span>
-            <input className="input" value={url} onChange={(e) => { setUrl(e.target.value); setTest(null); }} placeholder="http://192.168.1.10:3001" spellCheck={false} />
-            <span className="ff-msg">PC : http://localhost:3001 · émulateur : http://10.0.2.2:3001 · téléphone : http://IP-du-PC:3001</span>
+            <input className="input" value={url} onChange={(e) => { setUrl(e.target.value); setTest(null); }} placeholder="https://togi-stock-api.onrender.com" spellCheck={false} />
+            <span className="ff-msg">En ligne : https://togi-stock-api.onrender.com · local : http://localhost:3001 (PC), http://10.0.2.2:3001 (émulateur)</span>
           </label>
           {test === true && <p className="server-ok"><CheckCircle2 size={15} /> Serveur et base PostgreSQL joignables.</p>}
           {test === false && <p className="server-ko"><AlertOctagon size={15} /> Serveur injoignable.</p>}

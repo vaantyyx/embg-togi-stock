@@ -4,12 +4,31 @@
 const SERVER_KEY = "togi-stock:server";
 const TOKEN_KEY = "togi-stock:token";
 
+// Serveur en ligne par défaut (Laravel sur Render), défini dans app/.env : VITE_SERVER_URL.
+export const DEFAULT_SERVER_URL = (import.meta.env.VITE_SERVER_URL || "").replace(/\/+$/, "");
+const LOCAL_DEV = /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?$/i;
+const MIGRATED_KEY = "togi-stock:cloud-v2";
+
+// Une seule fois : un appareil en mode local ou branché sur le serveur de développement
+// passe sur le serveur en ligne (il faudra se reconnecter). Un choix fait ensuite
+// (par exemple « Revenir au mode local ») est respecté.
+if (DEFAULT_SERVER_URL && !localStorage.getItem(MIGRATED_KEY)) {
+  const current = localStorage.getItem(SERVER_KEY) || "";
+  if (!current || LOCAL_DEV.test(current)) {
+    localStorage.setItem(SERVER_KEY, DEFAULT_SERVER_URL);
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+  }
+  localStorage.setItem(MIGRATED_KEY, "1");
+}
+
 export const getServerUrl = () => localStorage.getItem(SERVER_KEY) || "";
 export function setServerUrl(url) {
   if (url) localStorage.setItem(SERVER_KEY, url.trim().replace(/\/+$/, ""));
   else localStorage.removeItem(SERVER_KEY);
 }
 export function suggestedServerUrl() {
+  if (DEFAULT_SERVER_URL) return DEFAULT_SERVER_URL;
   // L'émulateur Android voit le PC à l'adresse 10.0.2.2.
   return /Android/i.test(navigator.userAgent) ? "http://10.0.2.2:3001" : "http://localhost:3001";
 }
