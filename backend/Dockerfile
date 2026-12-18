@@ -4,7 +4,7 @@ FROM php:8.5-cli
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libpq-dev libzip-dev libicu-dev unzip \
- && docker-php-ext-install pdo_pgsql intl zip opcache \
+ && docker-php-ext-install pdo_pgsql intl zip \
  && rm -rf /var/lib/apt/lists/* \
  && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php.ini "$PHP_INI_DIR/conf.d/togi.ini"
