@@ -1,28 +1,36 @@
-# Hébergement de l'API TOGI Stock sur Render (https://render.com) — « New → Blueprint ».
-# La base de données reste sur Supabase ; Render n'héberge que le serveur Node.
-# Les valeurs marquées sync: false sont saisies dans le tableau de bord Render, jamais ici.
+# Hébergement de l'API TOGI Stock (Laravel 13 / PHP 8.5) sur Render — « New → Blueprint ».
+# Render construit l'image à partir de backend/Dockerfile (rien à installer sur le poste).
+# La base de données reste sur Supabase. Les secrets (sync: false) se saisissent dans le tableau de bord.
 services:
   - type: web
     name: togi-stock-api
-    runtime: node
-    rootDir: server
-    plan: starter            # le plan gratuit s'endort après 15 min : la synchro temps réel serait coupée
-    region: frankfurt        # le plus proche de l'Algérie
-    buildCommand: npm ci
-    startCommand: node index.js
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free               # s'endort après 15 min sans requête (≈ 1 min pour se réveiller)
+    region: frankfurt        # même région que la base Supabase
     healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
+      - key: APP_NAME
+        value: TOGI Stock
+      - key: APP_ENV
         value: production
-      - key: HOST
-        value: 0.0.0.0
-      - key: TRUST_PROXY
-        value: "true"
-      - key: DATABASE_SSL
-        value: "true"
-      - key: DB_POOL_MAX
-        value: "5"
-      - key: DATABASE_URL
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: array
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: DB_URL
         sync: false
       - key: ADMIN_EMAIL
         sync: false

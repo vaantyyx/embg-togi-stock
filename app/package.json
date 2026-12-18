@@ -13,7 +13,8 @@
     "desktop:build": "tauri build",
     "android:init": "tauri android init",
     "android:dev": "tauri android dev",
-    "android:build": "tauri android build --apk"
+    "android:build": "tauri android build --apk",
+    "seed:server": "node scripts/seed-demo.mjs"
   },
   "dependencies": {
     "@tauri-apps/plugin-dialog": "^2.9.0",

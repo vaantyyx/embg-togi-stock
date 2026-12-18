@@ -47,8 +47,12 @@ export function StoreProvider({ children }) {
   });
 
   // ---------- Serveur : chargement, envoi, temps réel ----------
+  const revRef = useRef(0); // dernière révision du serveur déjà reçue
+  const genRef = useRef(null); // change quand toutes les données sont remplacées (import)
   const loadRemote = useCallback(async () => {
-    const { state: remote } = await api("/api/state");
+    const { state: remote, rev, generation } = await api("/api/state");
+    revRef.current = rev;
+    genRef.current = generation;
     syncedRef.current = remote;
     stateRef.current = remote;
     setState(remote);
@@ -101,25 +105,37 @@ export function StoreProvider({ children }) {
       });
   }, [loadRemote]);
 
-  // Flux temps réel.
+  // Synchronisation : on demande au serveur, toutes les 3 s, ce que les autres appareils ont changé
+  // (fonctionne avec tout hébergement PHP, sans connexion permanente).
   useEffect(() => {
     if (!REMOTE || !userId) return;
-    let first = true;
-    const es = new EventSource(`${getServerUrl()}/api/events?token=${encodeURIComponent(getToken())}&client=${encodeURIComponent(clientId)}`);
-    es.onopen = async () => {
-      setSync("online");
-      if (first) { first = false; return; }
-      await flush(); // reconnexion : envoyer ce qui attendait, puis recharger
-      loadRemote().catch(() => setSync("offline"));
+    let stopped = false;
+    let timer;
+    let wasOffline = false;
+    const tick = async () => {
+      try {
+        const msg = await api(`/api/changes?since=${revRef.current}`);
+        if (msg.generation !== genRef.current) {
+          await loadRemote(); // données remplacées ailleurs (restauration, démo)
+        } else {
+          if (msg.changes.length || Object.keys(msg.meta || {}).length) {
+            syncedRef.current = applyRemote(syncedRef.current, msg);
+            setState((s) => applyRemote(s, msg));
+          }
+          revRef.current = Math.max(revRef.current, msg.rev);
+          if (wasOffline) await flush(); // reconnexion : envoyer ce qui attendait
+          setSync((s) => (s === "offline" || s === "connecting" ? "online" : s));
+        }
+        wasOffline = false;
+      } catch (e) {
+        wasOffline = true;
+        setSync("offline");
+        if (e.status === 401) return; // session expirée : plus d'interrogation
+      }
+      if (!stopped) timer = setTimeout(tick, document.hidden ? 15000 : 3000);
     };
-    es.onerror = () => setSync("offline");
-    es.onmessage = (ev) => {
-      const msg = JSON.parse(ev.data);
-      if (msg.reload) return void loadRemote().catch(() => {});
-      syncedRef.current = applyRemote(syncedRef.current, msg);
-      setState((s) => applyRemote(s, msg));
-    };
-    return () => es.close();
+    timer = setTimeout(tick, 3000);
+    return () => { stopped = true; clearTimeout(timer); };
   }, [userId, flush, loadRemote]);
 
   // ---------- Authentification ----------

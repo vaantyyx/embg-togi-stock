@@ -1,11 +1,11 @@
 // Charge le jeu de démonstration de l'application dans PostgreSQL (via l'API).
-// Usage : serveur démarré, puis `npm run seed:demo`.
+// Usage : API démarrée, puis `npm run seed:server` (SEED_API_URL, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD).
 import { fileURLToPath } from "node:url";
-import { createServer } from "../app/node_modules/vite/dist/node/index.js";
+import { createServer } from "vite";
 
 // SEED_API_URL : adresse de l'API à remplir (par défaut le serveur local).
-const API = (process.env.SEED_API_URL || `http://127.0.0.1:${process.env.PORT || 3001}`).replace(/\/$/, "");
-const vite = await createServer({ root: fileURLToPath(new URL("../app", import.meta.url)), server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const API = (process.env.SEED_API_URL || "http://127.0.0.1:3001").replace(/\/$/, "");
+const vite = await createServer({ root: fileURLToPath(new URL("..", import.meta.url)), server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const { initialState } = await vite.ssrLoadModule("/src/data/seed.js");
 const full = initialState();
 await vite.close();

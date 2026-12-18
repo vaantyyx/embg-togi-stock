@@ -1,5 +1,0 @@
-.env
-node_modules/
-.env.supabase
-.env.*
-!.env.supabase.example
